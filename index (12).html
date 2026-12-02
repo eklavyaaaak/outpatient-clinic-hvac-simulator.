@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Healthcare HVAC Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f6f7;--card:#fff;--ink:#12303b;--mute:#5b7380;--line:#d3dee2;--env:#c9831b;--int:#0e7c86;--vs:#2563a8;--vl:#6b4fa0;--pos:#2563a8;--neg:#b4443c;--ok:#2f8a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c21;--card:#17282f;--ink:#e3eef1;--mute:#8fa8b2;--line:#2b434d;--env:#e0a043;--int:#37b3bd;--vs:#6aa0e0;--vl:#a48bd6;--pos:#6aa0e0;--neg:#e0746b;--ok:#5fc084}}
+:root[data-theme="dark"]{--bg:#0f1c21;--card:#17282f;--ink:#e3eef1;--mute:#8fa8b2;--line:#2b434d;--env:#e0a043;--int:#37b3bd;--vs:#6aa0e0;--vl:#a48bd6;--pos:#6aa0e0;--neg:#e0746b;--ok:#5fc084}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12.5px;color:var(--mute)}label b{color:var(--ink);font-weight:600}
+select,input[type=number]{width:100%;font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--int)}
+canvas{width:100%;height:230px;display:block;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.kpi span{display:block;font-size:12px;color:var(--mute)}.kpi strong{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:12.5px}td input{width:62px;text-align:right;padding:3px 4px}
+.tag{padding:1px 7px;border-radius:9px;font-size:12px;color:#fff}.p{background:var(--pos)}.n{background:var(--neg)}.z{background:var(--mute)}
+.ok{color:var(--ok)}.hi{color:var(--neg);font-weight:600}
+.cas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cas div{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--card)}.cas small{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);max-width:75ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}.pre button{font:inherit;padding:6px 13px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);cursor:pointer}.pre button:hover{border-color:var(--int)}
+.t1{font:700 13px "Public Sans",sans-serif;fill:var(--ink)}.t2{font:400 11.5px "Public Sans",sans-serif;fill:var(--mute)}.rm{fill:var(--card);stroke:var(--line);stroke-width:1.5}.ahu{fill:var(--card);stroke:var(--int);stroke-width:2}
+.db{fill:none;stroke:var(--vs);opacity:.22}.df{fill:none;stroke:var(--vs);stroke-width:2.5;stroke-dasharray:5 9;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.df{animation:none}}
+:root:root:root{--bg:#0d0709;--card:rgba(18,10,14,.92);--ink:#f4e9e6;--mute:#b59a98;--line:#5a2229;--env:#ffb02e;--int:#ff5a47;--vs:#3ec9ff;--vl:#b183ff;--pos:#3ec9ff;--neg:#ff3d7f;--ok:#5fe08a}
+body{padding:0 8px;background-color:#0d0709;background-attachment:fixed;background-image:linear-gradient(rgba(10,5,8,.4),rgba(10,5,8,.4)),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 52 90'><defs><g id='c'><path d='M0 -30L26 -15L0 0L-26 -15Z' fill='%23511119'/><path d='M-26 -15L0 0L0 30L-26 15Z' fill='%23190a0f'/><path d='M0 0L26 -15L26 15L0 30Z' fill='%2332101b'/></g></defs><use href='%23c' x='26' y='30'/><use href='%23c' x='0' y='75'/><use href='%23c' x='52' y='75'/><use href='%23c' x='0' y='-15'/><use href='%23c' x='52' y='-15'/></svg>")}
+main{background:rgba(10,5,8,.78);border:1px solid var(--line);border-radius:12px;margin:14px auto}
+h1,h2,th,.kpi strong,.pre button,.t1{font-family:"JetBrains Mono",ui-monospace,monospace}
+h1{font-weight:800;font-size:24px;color:var(--ink)}
+h2{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--int);display:flex;align-items:center}
+h2::before{content:"";width:11px;height:11px;background:var(--int);margin-right:10px;flex:none}
+.panel,.kpi div,.cas div{border-color:var(--line);box-shadow:0 0 0 1px rgba(255,90,71,.08),0 6px 18px rgba(0,0,0,.35)}
+.rm{fill:#150b10}.ahu{fill:#150b10;stroke:var(--int)}
+select,input[type=number]{background:#0d0709;border-color:var(--line);color:var(--ink)}
+.pre button{background:#1a0d12;border-color:var(--line);border-radius:6px;font-weight:700;font-size:13px}.pre button:hover{background:var(--int);color:#14070a;border-color:var(--int)}
+.kpi strong{color:var(--ink)}th{color:var(--int)}
+</style></head><body><main>
+<h1>Outpatient Clinic HVAC Simulator</h1>
+<p class="sub">A 24-hour cooling-load and ventilation simulation for a small healthcare building. Change the city, occupancy or room data and watch the load, airflow, pressure cascade and duct sizes update.</p>
+
+<div class="panel ctl">
+<label><b>City (design day)</b><select id="city"></select></label>
+<label><b>Indoor setpoint</b> <span id="v_tin">75</span> °F<input type="range" id="tin" min="70" max="78" value="75"></label>
+<label><b>Supply ΔT</b> <span id="v_dts">20</span> °F<input type="range" id="dts" min="14" max="24" value="20"></label>
+<label><b>Occupancy</b> <span id="v_occ">100</span>%<input type="range" id="occ" min="30" max="130" value="100"></label>
+<label><b>Equipment load</b> <span id="v_eq">100</span>%<input type="range" id="eq" min="30" max="150" value="100"></label>
+<label><b>Friction rate</b> <span id="v_fr">0.08</span> in.wg/100 ft<input type="range" id="fr" min="0.04" max="0.15" step="0.01" value="0.08"></label>
+</div>
+
+<div class="pre"><button data-p="15,100,100">Peak summer afternoon</button><button data-p="11,130,120">Flu-season surge</button><button data-p="2,100,100">Night, clinic closed</button></div>
+<h2>Floor plan and airflow</h2>
+<div class="panel"><div class="tw"><svg id="fp" viewBox="0 0 800 440" style="min-width:720px;width:100%;display:block" role="img" aria-label="Clinic floor plan with supply airflow and pressure relationships"></svg></div>
+<div class="leg"><span><i style="background:var(--vs)"></i>Supply air (flow speed follows total CFM)</span><span><i style="background:var(--env)"></i>Return/exhaust</span><span><i style="background:var(--pos)"></i>Positive room, air leaves through the door</span><span><i style="background:var(--neg)"></i>Negative room, air enters through the door</span><span><i style="background:var(--int);opacity:.5"></i>Darker room = more air per ft²</span></div>
+<p class="note" style="margin:8px 0 0">Swipe sideways on a phone. Hover or long-press a room for its numbers.</p></div>
+<h2>Cooling load over the design day</h2>
+<div class="panel"><canvas id="cv"></canvas>
+<div class="leg"><span><i style="background:var(--env)"></i>Envelope</span><span><i style="background:var(--int)"></i>People, lights, equipment</span><span><i style="background:var(--vs)"></i>Ventilation sensible</span><span><i style="background:var(--vl)"></i>Ventilation latent</span></div>
+<label style="margin-top:10px"><b>Hour</b> <span id="v_h">15</span>:00 (tap the chart or drag)<input type="range" id="hr" min="0" max="23" value="15"></label></div>
+<div class="kpi" id="kpi"></div>
+
+<h2>Pressure cascade at this hour</h2>
+<div class="cas" id="cas"></div>
+
+<h2>Room data and ventilation (editable)</h2>
+<div class="tw"><table id="rt"></table></div>
+
+<h2>Duct sizing (equal friction, round)</h2>
+<div class="tw"><table id="dt"></table></div>
+<p class="note">Method: simplified hourly cooling load (wall and glass conduction, solar and internal gains, ventilation sensible and latent from psychrometrics). Design airflow is the larger of the load-based CFM, the total air changes, and the outdoor air requirement. Duct diameter uses the ASHRAE friction equation. This is a screening tool, not a replacement for Trace 700 or a full ASHRAE heat balance. The ASHRAE 170 and 62.1 values are defaults I entered and must be checked against the current standards before use. Design conditions are approximate.</p>
+</main>
+<script>
+const CITY={Bengaluru:[93,68,18],Mumbai:[95,77,12],Delhi:[109,73,22],Chennai:[101,78,16],Hyderabad:[103,72,20],Kolkata:[98,80,15],Pune:[100,68,22]};
+const SCH=[0,0,0,0,0,0,0,.3,.8,1,1,.9,.7,.9,1,1,.8,.4,.1,0,0,0,0,0];
+const R=[
+{n:"Exam room",q:6,a:120,w:100,g:20,p:3,l:1,e:400,ach:6,oa:2,pr:0,rp:10,ra:.12},
+{n:"Procedure room",q:2,a:250,w:120,g:20,p:5,l:1.2,e:1500,ach:15,oa:3,pr:1,rp:10,ra:.12},
+{n:"AII isolation room",q:1,a:160,w:60,g:15,p:2,l:1,e:600,ach:12,oa:2,pr:-1,rp:10,ra:.12},
+{n:"Waiting room",q:1,a:600,w:150,g:60,p:20,l:.9,e:800,ach:12,oa:2,pr:0,rp:5,ra:.06},
+{n:"Office / nurse station",q:2,a:150,w:60,g:15,p:2,l:1,e:600,ach:4,oa:0,pr:0,rp:5,ra:.06}];
+const $=id=>document.getElementById(id),H=10,P=101.325;
+const pws=t=>.6112*Math.exp(17.62*t/(243.12+t));
+const C=f=>(f-32)/1.8;
+function wOut(db,wb){const d=C(db),b=C(wb),ws=.622*pws(b)/(P-pws(b));return Math.max(0,((2501-2.326*b)*ws-1.006*(d-b))/(2501+1.86*d-4.186*b))}
+function wIn(db){const pw=.5*pws(C(db));return .622*pw/(P-pw)}
+function S(){return{c:CITY[$("city").value],ti:+$("tin").value,ds:+$("dts").value,oc:$("occ").value/100,eq:$("eq").value/100,fr:+$("fr").value}}
+function amb(s,h){const[dp,wp,rg]=s.c,db=dp-rg*.5*(1-Math.cos(2*Math.PI*(h-15)/24));return{db,wb:wp-.4*(dp-db),sol:Math.max(0,Math.sin(Math.PI*(h-6)/13))}}
+// design airflow per room (computed at design hour 15, full occupancy)
+function design(s){const o=amb(s,15),dT=o.db-s.ti;return R.map(r=>{const v=r.a*H,pe=r.p*s.oc,
+ sens=.06*r.w*(dT+12*o.sol)+.35*r.g*dT+48*r.g*o.sol+pe*250+r.l*r.a*3.41+r.e*3.41*s.eq,
+ cl=Math.max(0,sens/(1.08*s.ds)),ca=r.ach*v/60,oa=Math.max(r.oa*v/60,r.rp*pe+r.ra*r.a);
+ const cfm=Math.max(cl,ca,oa);return{cl,ca,oa,cfm,gov:cfm===ca?"ACH":cfm===cl?"Load":"OA"}})}
+function load(s,h,D){const o=amb(s,h),dT=o.db-s.ti,oc=SCH[h]*s.oc,k=.1+.9*SCH[h];let env=0,it=0,lat=0,oa=0;
+ R.forEach((r,i)=>{env+=r.q*(.06*r.w*(dT+12*o.sol)+.35*r.g*dT+48*r.g*o.sol);
+ it+=r.q*(r.p*oc*250+(r.l*r.a*3.41+r.e*3.41*s.eq)*k);lat+=r.q*r.p*oc*200;oa+=r.q*D[i].oa});
+ const vs=1.08*oa*dT,vl=4840*oa*(wOut(o.db,o.wb)-wIn(s.ti));
+ return{o,env,it:it,lat,vs,vl,oa,tot:Math.max(0,env+it+lat+vs+vl)}}
+const f0=x=>Math.round(x).toLocaleString();
+function render(){const s=S();["tin","dts","occ","eq","fr"].forEach(k=>$("v_"+k).textContent=$(k).value);
+ const D=design(s),h=+$("hr").value;$("v_h").textContent=h;
+ const L=[...Array(24)].map((_,i)=>load(s,i,D)),pk=L.reduce((m,x,i)=>x.tot>L[m].tot?i:m,0),cur=L[h],pL=L[pk];
+ const sup=R.reduce((t,r,i)=>t+r.q*D[i].cfm,0),oaT=R.reduce((t,r,i)=>t+r.q*D[i].oa,0),area=R.reduce((t,r)=>t+r.q*r.a,0),tr=pL.tot/12000;
+ $("kpi").innerHTML=[["Peak load",tr.toFixed(1)+" TR"],["Peak hour",pk+":00"],["Load at "+h+":00",(cur.tot/12000).toFixed(1)+" TR"],["Outdoor now",f0(cur.o.db)+"°F / "+f0(cur.o.wb)+"°F wb"],
+ ["AHU supply",f0(sup)+" CFM"],["Outdoor air",f0(oaT)+" CFM ("+Math.round(100*oaT/sup)+"%)"],["Floor area per TR",f0(area/tr)+" ft²"],["Supply CFM per ft²",(sup/area).toFixed(2)]]
+ .map(a=>`<div><span>${a[0]}</span><strong>${a[1]}</strong></div>`).join("");
+ $("cas").innerHTML=R.map((r,i)=>{const d=D[i],off=r.pr?.1*d.cfm:0,ex=r.pr>0?d.cfm-off:d.cfm+off,t=r.pr>0?["p","Positive"]:r.pr<0?["n","Negative"]:["z","Neutral"];
+ return`<div><b>${r.n}</b> <span class="tag ${t[0]}">${t[1]}</span><br><small>Supply ${f0(d.cfm)} CFM<br>Return/exhaust ${f0(ex)} CFM<br>Offset ${f0(off)} CFM · governs: ${d.gov}</small></div>`}).join("");
+ let t=`<tr><th>Room</th><th>Qty</th><th>Area ft²</th><th>Ext wall ft²</th><th>Glass ft²</th><th>People</th><th>Total ACH</th><th>OA ACH</th><th>Load CFM</th><th>ACH CFM</th><th>OA CFM</th><th>Design CFM</th></tr>`;
+ R.forEach((r,i)=>{const d=D[i],inp=k=>`<td><input type="number" step="any" value="${r[k]}" data-i="${i}" data-k="${k}"></td>`;
+ t+=`<tr><td>${r.n}</td>${["q","a","w","g","p","ach","oa"].map(inp).join("")}<td>${f0(d.cl)}</td><td>${f0(d.ca)}</td><td>${f0(d.oa)}</td><td><b>${f0(d.cfm)}</b></td></tr>`});
+ $("rt").innerHTML=t;
+ let u=`<tr><th>Section</th><th>CFM</th><th>Diameter in</th><th>Velocity fpm</th><th>Check</th></tr>`;
+ const row=(n,q,lim)=>{const dd=Math.pow(.109136*Math.pow(q,1.9)/s.fr,1/5.02),v=q/(Math.PI/4*Math.pow(dd/12,2));
+ return`<tr><td>${n}</td><td>${f0(q)}</td><td>${dd.toFixed(1)}</td><td>${f0(v)}</td><td class="${v>lim?"hi":"ok"}">${v>lim?"High, limit "+lim:"OK"}</td></tr>`};
+ R.forEach((r,i)=>u+=row(r.n+" branch (each)",D[i].cfm,1200));u+=row("AHU main trunk",sup,2000)+row("Outdoor air intake",oaT,1500);
+ $("dt").innerHTML=u;draw(L,h,pk);plan(D,sup,oaT,tr,cur)}
+function draw(L,h,pk){const cv=$("cv"),dpr=devicePixelRatio||1,w=cv.clientWidth,ht=cv.clientHeight;cv.width=w*dpr;cv.height=ht*dpr;
+ const g=cv.getContext("2d");g.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+ const mx=Math.max(...L.map(x=>x.tot),1)*1.12,pl=38,pb=22,bw=(w-pl-6)/24,y=q=>ht-pb-(ht-pb-8)*q/mx;
+ g.font="11px system-ui";g.fillStyle=v("--mute");g.strokeStyle=v("--line");
+ for(let i=0;i<=4;i++){const q=mx*i/4;g.beginPath();g.moveTo(pl,y(q));g.lineTo(w,y(q));g.stroke();g.fillText((q/12000).toFixed(0),4,y(q)+4)}
+ g.fillText("TR",4,10);
+ L.forEach((x,i)=>{let b=0;[[x.env,"--env"],[x.it+x.lat,"--int"],[x.vs,"--vs"],[x.vl,"--vl"]].forEach(([q,c])=>{q=Math.max(0,q);if(!q)return;g.fillStyle=v(c);g.fillRect(pl+i*bw+1,y(b+q),bw-2,y(b)-y(b+q));b+=q});
+ if(i%3==0){g.fillStyle=v("--mute");g.fillText(i,pl+i*bw+2,ht-6)}});
+ g.strokeStyle=v("--ink");g.lineWidth=2;g.strokeRect(pl+h*bw,6,bw,ht-pb-6)}
+function plan(D,sup,oaT,tr,cur){
+ const dur=Math.min(3,Math.max(.5,3000/Math.max(sup,500))).toFixed(2),mx=Math.max(...D.map(d=>d.cfm),1),NM=["Exam","Procedure","AII isolation","Waiting","Office"];
+ const tri=(x,y,d,c)=>{const p={u:[0,-6,-5,4,5,4],d:[0,6,-5,-4,5,-4],l:[-6,0,4,-5,4,5],r:[6,0,-4,-5,-4,5]}[d];return`<polygon points="${x+p[0]},${y+p[1]} ${x+p[2]},${y+p[3]} ${x+p[4]},${y+p[5]}" style="fill:${c}"/>`};
+ const mk=(i,wt)=>{const o=[];for(let j=0;j<R[i].q;j++)o.push({i,wt,j});return o};
+ const lay=(list,y,h)=>{const n=list.length,sw=list.reduce((t,o)=>t+o.wt,0)||1,k=(760-6*Math.max(0,n-1))/sw;let x=20;return list.map(o=>{const r={...o,x,y,h,w:o.wt*k};x+=r.w+6;return r})};
+ const r1=lay(mk(0,1),120,130),r2=lay([1,2,3,4].flatMap((i,k)=>mk(i,[130,100,200,80][k])),300,120);
+ const duct=(d,w)=>`<path d="${d}" class="db" style="stroke-width:${w}"/><path d="${d}" class="df" style="animation-duration:${dur}s"/>`;
+ let s=duct("M170 45H792V270H20",9);
+ s+=`<text class="t2" x="24" y="290">Corridor</text>`;
+ [[r1,45,0],[r2,270,1]].forEach(([row,yy,b])=>row.forEach(r=>{const cx=r.x+r.w/2;s+=duct(`M${cx} ${yy}V${r.y}`,2+4*D[r.i].cfm/mx)}));
+ s+=`<rect x="20" y="14" width="150" height="62" rx="6" class="ahu"/><text class="t1" x="30" y="32">AHU</text><text class="t2" x="30" y="47">${f0(sup)} CFM, ${tr.toFixed(1)} TR peak</text><text class="t2" x="30" y="63">OA ${f0(oaT)} CFM, ${f0(cur.o.db)}°F out</text>`+tri(10,45,"r","var(--ok)");
+ [[r1,0],[r2,1]].forEach(([row,b])=>row.forEach(r=>{const d=D[r.i],q=R[r.i],cx=r.x+r.w/2,pc=q.pr>0?"var(--pos)":q.pr<0?"var(--neg)":"var(--mute)",op=Math.min(.6,d.cfm/q.a*.22),dy=b?r.y:r.y+r.h;
+  const out=q.pr>0,dir=b?(out?"u":"d"):(out?"d":"u");
+  s+=`<g><title>${q.n}: ${f0(d.cfm)} CFM, ${q.ach} total ACH, ${q.oa} OA ACH, ${q.pr>0?"positive":q.pr<0?"negative":"neutral"} pressure, governed by ${d.gov}</title><rect class="rm" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5"/><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5" style="fill:var(--int);opacity:${op}"/>`+
+  `<text class="t1" x="${r.x+8}" y="${r.y+(b?34:22)}">${NM[r.i]}${q.q>1?" "+(r.j+1):""}</text><text class="t2" x="${r.x+8}" y="${r.y+(b?50:38)}">${f0(d.cfm)} CFM</text><text class="t2" x="${r.x+8}" y="${r.y+(b?65:54)}">${q.ach} ACH</text>`+
+  `<rect x="${r.x+r.w/2-14}" y="${dy-2}" width="28" height="4" rx="2" style="fill:${pc}"/>`+(q.pr?tri(cx,dy+(dir==="d"?10:-10),dir,pc):"")+tri(r.x+r.w-12,r.y+(b?r.h-14:r.h-14),"u","var(--env)")+`</g>`}));
+ $("fp").innerHTML=s}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p.split(",");["hr","occ","eq"].forEach((k,i)=>$(k).value=p[i]);render()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.k){R[t.dataset.i][t.dataset.k]=Math.max(0,+t.value||0);const a=document.activeElement.dataset;render();const n=document.querySelector(`input[data-i="${a.i}"][data-k="${a.k}"]`);if(n)n.focus()}else render()});
+$("city").innerHTML=Object.keys(CITY).map(c=>`<option>${c}</option>`).join("");
+$("cv").addEventListener("click",e=>{const r=e.target.getBoundingClientRect(),h=Math.floor((e.clientX-r.left-38)/((r.width-44)/24));$("hr").value=Math.min(23,Math.max(0,h));render()});
+addEventListener("resize",render);render();
+</script></body></html>
